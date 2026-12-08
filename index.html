@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>麻糬學園 A-Z 英文</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{background:#FFF3D6;padding:12px;padding-bottom:90px}
+.top{background:#FF6B6B;color:#fff;border-radius:18px;padding:14px;text-align:center;font-size:22px;font-weight:800}
+.hero{width:100%;max-height:340px;object-fit:cover;border-radius:18px;margin:12px 0}
+.card{background:#fff;border-radius:22px;padding:20px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.letter{font-size:88px;font-weight:900;color:#FF6B6B;line-height:1}
+.emoji{font-size:72px;margin:8px 0}
+.word{font-size:36px;font-weight:800}
+.meaning{color:#888;margin:4px 0 14px}
+.sentence{font-size:21px;line-height:1.5;background:#FFF8E6;border-radius:14px;padding:14px}
+.translation{color:#666;margin-top:8px}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:999px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;background:#FFD93D}
+button:active{transform:scale(.96)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.grid button{background:#fff;padding:12px 0;font-size:20px}
+.grid button.active{background:#FF6B6B;color:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px;display:flex;gap:10px;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
+.bar button{flex:1}
+.next{background:#6BCB77;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="top">🎀 麻糬學園 A-Z 英文</div>
+<img class="hero" src="hero.jpg" alt="麻糬老師教英文">
+
+<div class="card">
+  <div class="letter" id="letter">A a</div>
+  <div class="emoji" id="emoji">🍎</div>
+  <div class="word" id="word">Apple</div>
+  <div class="meaning" id="meaning">蘋果</div>
+  <div class="sentence" id="sentence">I eat an apple.</div>
+  <div class="translation" id="translation">我食一個蘋果。</div>
+
+  <div class="btns">
+    <button onclick="speakLetter()">🔊 讀字母</button>
+    <button onclick="speakWord()">🔊 讀單字</button>
+    <button onclick="speakSentence()">🔊 讀例句</button>
+    <button onclick="speakAll()">▶️ 全部讀一次</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="bar">
+  <button onclick="prev()">← 上一個</button>
+  <button class="next" onclick="next()">下一個 →</button>
+</div>
+
+<script>
+const DATA=[
+{l:'A',w:'Apple',e:'🍎',m:'蘋果',s:'I eat an apple.',t:'我食一個蘋果。'},
+{l:'B',w:'Banana',e:'🍌',m:'香蕉',s:'The banana is yellow.',t:'香蕉係黃色嘅。'},
+{l:'C',w:'Cat',e:'🐱',m:'貓',s:'The cat is cute.',t:'隻貓好可愛。'},
+{l:'D',w:'Dog',e:'🐶',m:'狗',s:'I love my dog.',t:'我好鍾意我隻狗。'},
+{l:'E',w:'Elephant',e:'🐘',m:'大象',s:'The elephant is big.',t:'大象好大隻。'},
+{l:'F',w:'Fish',e:'🐟',m:'魚',s:'The fish can swim.',t:'魚識游水。'},
+{l:'G',w:'Grapes',e:'🍇',m:'提子',s:'I like grapes.',t:'我鍾意提子。'},
+{l:'H',w:'House',e:'🏠',m:'屋',s:'This is my house.',t:'呢間係我屋企。'},
+{l:'I',w:'Ice Cream',e:'🍦',m:'雪糕',s:'I want ice cream.',t:'我想食雪糕。'},
+{l:'J',w:'Juice',e:'🧃',m:'果汁',s:'I drink orange juice.',t:'我飲橙汁。'},
+{l:'K',w:'Kite',e:'🪁',m:'風箏',s:'The kite flies high.',t:'風箏飛得好高。'},
+{l:'L',w:'Lion',e:'🦁',m:'獅子',s:'The lion is strong.',t:'獅子好強壯。'},
+{l:'M',w:'Moon',e:'🌙',m:'月亮',s:'The moon is bright.',t:'月亮好光。'},
+{l:'N',w:'Nose',e:'👃',m:'鼻',s:'This is my nose.',t:'呢個係我個鼻。'},
+{l:'O',w:'Orange',e:'🍊',m:'橙',s:'The orange is sweet.',t:'個橙好甜。'},
+{l:'P',w:'Pig',e:'🐷',m:'豬',s:'The pig is pink.',t:'隻豬係粉紅色嘅。'},
+{l:'Q',w:'Queen',e:'👸',m:'皇后',s:'The queen wears a crown.',t:'皇后戴住皇冠。'},
+{l:'R',w:'Rabbit',e:'🐰',m:'兔',s:'The rabbit can jump.',t:'兔仔識跳。'},
+{l:'S',w:'Sun',e:'☀️',m:'太陽',s:'The sun is hot.',t:'太陽好熱。'},
+{l:'T',w:'Tiger',e:'🐯',m:'老虎',s:'The tiger is fast.',t:'老虎跑得好快。'},
+{l:'U',w:'Umbrella',e:'☂️',m:'雨傘',s:'I have an umbrella.',t:'我有一把雨傘。'},
+{l:'V',w:'Violin',e:'🎻',m:'小提琴',s:'She plays the violin.',t:'佢拉小提琴。'},
+{l:'W',w:'Watermelon',e:'🍉',m:'西瓜',s:'The watermelon is big.',t:'西瓜好大個。'},
+{l:'X',w:'Box',e:'📦',m:'盒',s:'The box is brown.',t:'個盒係啡色嘅。'},
+{l:'Y',w:'Yellow',e:'💛',m:'黃色',s:'I like yellow.',t:'我鍾意黃色。'},
+{l:'Z',w:'Zoo',e:'🦓',m:'動物園',s:'We go to the zoo.',t:'我哋去動物園。'}
+];
+let idx=0;
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=.8; u.pitch=1.1;
+  const v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+function speakLetter(){ speak(DATA[idx].l); }
+function speakWord(){ speak(DATA[idx].w); }
+function speakSentence(){ speak(DATA[idx].s); }
+function speakAll(){ speak(DATA[idx].l+'. '+DATA[idx].w+'. '+DATA[idx].s); }
+
+function render(){
+  const d=DATA[idx];
+  letter.textContent=d.l+' '+d.l.toLowerCase();
+  emoji.textContent=d.e;
+  word.textContent=d.w;
+  meaning.textContent=d.m;
+  sentence.textContent=d.s;
+  translation.textContent=d.t;
+  grid.innerHTML=DATA.map((x,i)=>
+    `<button class="${i===idx?'active':''}" onclick="go(${i})">${x.l}</button>`
+  ).join('');
+}
+function go(i){ idx=i; render(); speakAll(); window.scrollTo({top:0,behavior:'smooth'}); }
+function next(){ idx=(idx+1)%DATA.length; render(); speakAll(); }
+function prev(){ idx=(idx-1+DATA.length)%DATA.length; render(); speakAll(); }
+
+render();
+</script>
+</body>
+</html>
